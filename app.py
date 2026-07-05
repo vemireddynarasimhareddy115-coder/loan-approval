@@ -8,7 +8,6 @@ st.set_page_config(
 
 import pandas as pd
 import joblib
-import plotly.graph_objects as go
 model = joblib.load("loan_model.pkl")
 feature_names = joblib.load("feature_names.pkl")
 st.title(" Loan Approval Prediction System")
@@ -103,9 +102,7 @@ with col2:
     self_employed = st.selectbox("Self Employed", ["No", "Yes"])
     property_area = st.selectbox("Property Area", ["Rural", "Semiurban", "Urban"])
 
-    col1, col2 = st.columns(2)
-
-    loanamount = loanamount / 1000
+loanamount = loanamount / 1000
 
 input_data = pd.DataFrame({
     "applicantincome": [applicantincome],
@@ -131,47 +128,27 @@ st.dataframe(input_data)
 
 if st.button("Predict Loan Status"):
 
+    # Make Prediction
     prediction = model.predict(input_data)
     probability = model.predict_proba(input_data)
 
+    # Display Prediction
     if prediction[0] == 1:
-
         st.success("✅ Loan Approved")
-
-        st.write("### Approval Probability")
-
-        confidence = float(probability[0][1])
-
-        # Progress Bar
-        st.progress(confidence)
-
-        st.write(f"**Confidence:** {confidence*100:.2f}%")
-
-        # Confidence Level
-        if confidence >= 0.90:
-            st.success("🟢 Confidence Level: HIGH")
-        elif confidence >= 0.70:
-            st.warning("🟡 Confidence Level: MEDIUM")
-        else:
-            st.error("🔴 Confidence Level: LOW")
-
+        confidence = round(float(probability[0][1]), 2)
     else:
-
         st.error("❌ Loan Rejected")
+        confidence = round(float(probability[0][0]), 2)
 
-        st.write("### Rejection Probability")
+    # Display Confidence Meter
+    st.write("### Prediction Confidence")
+    st.progress(confidence)
+    st.write(f"**Confidence:** {confidence * 100:.2f}%")
 
-        confidence = float(probability[0][0])
-
-        # Progress Bar
-        st.progress(confidence)
-
-        st.write(f"**Confidence:** {confidence*100:.2f}%")
-
-        # Confidence Level
-        if confidence >= 0.90:
-            st.success("🟢 Confidence Level: HIGH")
-        elif confidence >= 0.60:
-            st.warning("🟡 Confidence Level: MEDIUM")
-        else:
-            st.error("🔴 Confidence Level: LOW")
+    # Display Confidence Level
+    if confidence >= 0.75:
+        st.success("🟢 Confidence Level: HIGH")
+    elif confidence >= 0.50:
+        st.warning("🟡 Confidence Level: MEDIUM")
+    else:
+        st.error("🔴 Confidence Level: LOW")
